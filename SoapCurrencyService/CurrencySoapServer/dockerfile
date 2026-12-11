@@ -1,11 +1,13 @@
-FROM https://microsoft.com AS build
+ARG REG=mcr
+ARG HOST=microsoft.com
+FROM ${REG}.${HOST}/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY CurrencySoapServer.csproj ./
 RUN dotnet restore
 COPY . ./
 RUN dotnet publish -c Release -o /app/publish
 
-FROM https://microsoft.com AS final
+FROM ${REG}.${HOST}/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish ./
 ENTRYPOINT ["dotnet", "CurrencySoapServer.dll"]
